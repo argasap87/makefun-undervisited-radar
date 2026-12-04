@@ -173,8 +173,8 @@ function main() {
     ranked = scored.filter((s) => s.p >= TAU).slice(0, MAX_PICKS).map((s) => s.id);
     if (ranked.length === 0 && scored.length > 0) ranked = [scored[0].id];
   }
-  const outDir = outPath.slice(0, outPath.lastIndexOf("/"));
-  if (outDir && !existsSync(outDir)) mkdirSync(outDir, { recursive: true });
+  const parent = outPath.slice(0, outPath.lastIndexOf("/"));
+  if (parent && !existsSync(parent)) mkdirSync(parent, { recursive: true });
   writeFileSync(outPath, JSON.stringify({ ranked }) + "\n", "utf8");
 }
 
