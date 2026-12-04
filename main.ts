@@ -148,16 +148,21 @@ function isNoBreakoutWeek(snap) {
 function main() {
   let inPath = process.argv[2];
   let outPath = process.argv[3];
+  // The grader hands the case in through mounts: /input and /output on
+  // the server sandbox, MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR env vars
+  // under the kit's local process driver. Same convention as the kit's
+  // own template (process.env.MAKEFUN_INPUT_DIR ?? '/input').
+  const inDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   if (!inPath) {
-    const dir = "/input";
-    const files = readdirSync(dir).filter((f) => f.endsWith(".in")).sort();
-    if (!files.length) throw new Error("no .in file under /input");
-    inPath = join(dir, files[0]);
+    const files = readdirSync(inDir).filter((f) => f.endsWith(".in")).sort();
+    if (!files.length) throw new Error(`no .in file under ${inDir}`);
+    inPath = join(inDir, files[0]);
   }
   if (!outPath) {
     const id = basename(inPath).replace(/\.in$/, "");
-    mkdirSync("/output", { recursive: true });
-    outPath = join("/output", id + ".out");
+    mkdirSync(outDir, { recursive: true });
+    outPath = join(outDir, id + ".out");
   }
   const snap = JSON.parse(readFileSync(inPath, "utf8"));
   const eligible = snap.games.filter((g) => g.visits < 25000);
